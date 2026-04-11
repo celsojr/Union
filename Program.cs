@@ -1,38 +1,13 @@
-/**
- * NOTE:
- * This code uses C# union types (`union ParseResult(ParsedInt, ParsedString)`),
- * which are currently a preview feature.
- *
- * To compile:
- * 1. Use a C# 12 or later preview compiler.
- * 2. Add <LangVersion>preview</LangVersion> to your .csproj:
- *
- * <PropertyGroup>
- *     <LangVersion>preview</LangVersion>
- * </PropertyGroup>
- */
-namespace Union
-{
-    using static System.Console;
+static ParseResult Parse(string s)
+    => int.TryParse(s, out int n)
+        ? new Valid(n)
+        : new Invalid(s);
 
-    public record Valid(int Value);
-    public record Invalid(string Value);
-    public union ParseResult(Valid, Invalid);
+string[] input = ["42", "hello", "7", "oops", "99"];
+var (parsed, errors) = input.PartitionWith(Parse);
 
-    class Program
-    {
-        static ParseResult Parse(string s)
-            => int.TryParse(s, out int n)
-                ? new Valid(n)
-                : new Invalid(s);
+WriteLine("parsed = " + parsed);
+WriteLine("errors = " + errors);
 
-        static void Main()
-        {
-            string[] input = ["42", "hello", "7", "oops", "99"];
-            var (numbers, strings) = input.PartitionWith(Parse);
-
-            WriteLine(numbers);
-            WriteLine(strings);
-        }
-    }
-}
+// parsed = [42; 7; 99]
+// errors = ["hello"; "oops"]
